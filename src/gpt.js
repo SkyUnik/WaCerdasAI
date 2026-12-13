@@ -5,34 +5,28 @@ require("dotenv").config();
 
 const fs = require("fs");
 
-
-const WhatsappModel = require("./models/whatsapp-model")
-
 const configuration = new Configuration({
-  apiKey: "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",
+  apiKey: process.env.OPENAI_API_KEY,
 });
 const openai = new OpenAIApi(configuration);
 
 class AI {
-  constructor(msg) {
-    this.msg = require("./json/gpt.json");
+  constructor(history = []) {
+    this.msg = history.map((message) => ({ ...message }));
   }
-  //TODO Start the AI Roles
- // async StartAI(role) {
- //   var msg = require('./json/gpt-'+message.from+'.json');
-//
-// //   if (msg.Length === 0) {
-// //     msg.push(role);
-//
-// //     console.log(msg)
-// //     await openai.createChatCompletion({
-// //       model: "gpt-3.5-turbo-16k-0613",
-// //       messages: msg,
-// //     });
-//
-// //   }
-//
- // }
+
+  StartAI(role) {
+    const content = typeof role === "string" ? role : role?.content;
+    if (typeof content !== "string" || !content.trim()) {
+      throw new TypeError("StartAI requires a system prompt");
+    }
+
+    this.msg = [
+      { role: "system", content },
+      ...this.msg.filter((message) => message.role !== "system"),
+    ];
+  }
+
   //TODO Message the AI
   async MessageAI(message) {
     var msg = [];
